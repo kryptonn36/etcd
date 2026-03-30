@@ -23,4 +23,21 @@ jobs:
         run: |
           set -euo pipefail
 
-          ./scripts/measure-testgrid-flakiness.sh
+          # Retry transient DNS/network failures when reaching TestGrid.
+          max=5
+          for i in $(seq 1 $max); do
+            if ./scripts/measure-testgrid-flakiness.sh; then
+              exit 0
+            fi
+            echo "Attempt $i/$max failed; sleeping before retry..."
+            sleep $((i * 15))
+          done
+
+          # On scheduled runs, don't fail the workflow due to external outages.
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "TestGrid unreachable after $max retries; skipping failure on schedule."
+            exit 0
+          fi
+
+          echo "TestGrid unreachable after $max retries; failing."
+          exit 1
