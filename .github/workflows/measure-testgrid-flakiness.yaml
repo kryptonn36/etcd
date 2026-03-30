@@ -29,8 +29,8 @@ jobs:
             if ./scripts/measure-testgrid-flakiness.sh; then
               exit 0
             fi
-            echo "Attempt $i/$max failed; sleeping before retry..."
-            sleep $((i * 15))
+            echo "Attempt $i/$max failed."
+            [ "$i" -lt "$max" ] && sleep $((i * 15))
           done
 
           # On scheduled runs, don't fail the workflow due to external outages.
